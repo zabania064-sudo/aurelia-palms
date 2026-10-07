@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurelia Palms — Private Island Resort, Palawan</title>
+<meta name="description" content="Aurelia Palms is a private-island resort off the coast of Palawan: twelve villas, one lagoon, and the Sulu Sea. Fictional concept site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e0d0b;
+  --ink-soft:#1a1815;
+  --ivory:#f5efe4;
+  --ivory-dim:#cfc6b4;
+  --gold:#c9a96a;
+  --gold-soft:rgba(201,169,106,.35);
+  --line:rgba(245,239,228,.14);
+  --serif:'Cormorant Garamond',serif;
+  --sans:'Jost',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{
+  background:var(--ink);
+  color:var(--ivory);
+  font-family:var(--sans);
+  font-weight:300;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  letter-spacing:.02em;
+}
+::selection{background:var(--gold);color:var(--ink)}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+
+/* film grain */
+.grain{
+  position:fixed;inset:-50%;width:200%;height:200%;
+  pointer-events:none;z-index:200;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 8s steps(10) infinite;
+}
+@keyframes grain{
+  0%,100%{transform:translate(0,0)}10%{transform:translate(-5%,-8%)}
+  30%{transform:translate(3%,-5%)}50%{transform:translate(-7%,4%)}
+  70%{transform:translate(6%,7%)}90%{transform:translate(-4%,2%)}
+}
+
+/* preloader */
+#loader{
+  position:fixed;inset:0;background:var(--ink);z-index:1000;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.2rem;
+}
+#loader .brand{font-family:var(--serif);font-size:clamp(1.8rem,5vw,3rem);letter-spacing:.35em;text-indent:.35em;font-weight:300}
+#loader .rule{width:0;height:1px;background:var(--gold);transition:width 1.4s ease}
+
+/* nav */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.6rem clamp(1.2rem,4vw,3.5rem);
+  transition:background .4s ease,padding .4s ease,border-color .4s ease;
+  border-bottom:1px solid transparent;
+}
+nav.scrolled{background:rgba(14,13,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:1rem clamp(1.2rem,4vw,3.5rem);border-color:var(--line)}
+.nav-brand{font-family:var(--serif);font-size:1.25rem;letter-spacing:.32em;text-indent:.05em;font-weight:400}
+.nav-links{display:flex;gap:2.4rem;align-items:center}
+.nav-links a{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;opacity:.75;transition:opacity .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--gold);transition:width .35s ease}
+.nav-links a:hover{opacity:1}
+.nav-links a:hover::after{width:100%}
+.btn{
+  display:inline-block;font-family:var(--sans);font-weight:400;
+  font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;
+  padding:1rem 2.4rem;border:1px solid var(--gold);color:var(--ivory);
+  background:transparent;cursor:pointer;transition:background .35s,color .35s;
+}
+.btn:hover{background:var(--gold);color:var(--ink)}
+.btn.solid{background:var(--gold);color:var(--ink)}
+.btn.solid:hover{background:transparent;color:var(--ivory)}
+.burger{display:none;background:none;border:0;cursor:pointer;flex-direction:column;gap:7px;padding:.5rem}
+.burger span{display:block;width:26px;height:1px;background:var(--ivory);transition:transform .35s,opacity .35s}
+.mobile-menu{
+  position:fixed;inset:0;background:var(--ink);z-index:99;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+  opacity:0;pointer-events:none;transition:opacity .4s ease;
+}
+.mobile-menu.open{opacity:1;pointer-events:auto}
+.mobile-menu a{font-family:var(--serif);font-size:2rem;letter-spacing:.1em}
+
+/* hero */
+.hero{position:relative;height:100svh;min-height:640px;display:flex;align-items:flex-end;overflow:hidden}
+.hero-bg{position:absolute;inset:-12% 0;background:url('images/hero.webp') center/cover no-repeat;will-change:transform}
+.hero-veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(14,13,11,.88) 0%,rgba(14,13,11,.25) 45%,rgba(14,13,11,.35) 100%)}
+.hero-inner{position:relative;z-index:2;width:100%;padding:0 clamp(1.2rem,4vw,3.5rem) clamp(4rem,10vh,7rem)}
+.hero-kicker{font-size:.78rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:1.4rem;opacity:0}
+.hero h1{
+  font-family:var(--serif);font-weight:300;
+  font-size:clamp(3rem,9vw,7.5rem);line-height:1.02;letter-spacing:.01em;
+  max-width:14ch;
+}
+.hero h1 em{font-style:italic;color:var(--gold);font-weight:400}
+.hero-sub{margin-top:1.6rem;max-width:46ch;font-size:clamp(.95rem,1.4vw,1.1rem);line-height:1.8;color:var(--ivory-dim);opacity:0}
+.hero-cta{margin-top:2.4rem;display:flex;gap:1.2rem;flex-wrap:wrap;opacity:0}
+.scroll-hint{
+  position:absolute;right:clamp(1.2rem,4vw,3.5rem);bottom:clamp(4rem,10vh,7rem);z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:.8rem;
+  font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ivory-dim);
+}
+.scroll-hint .line{width:1px;height:64px;background:var(--line);position:relative;overflow:hidden}
+.scroll-hint .line::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;background:var(--gold);animation:drop 2.2s ease-in-out infinite}
+@keyframes drop{to{top:100%}}
+
+/* generic section */
+section{position:relative}
+.wrap{max-width:1400px;margin:0 auto;padding:0 clamp(1.2rem,4vw,3.5rem)}
+.sec-head{margin-bottom:clamp(2.5rem,6vw,4.5rem)}
+.eyebrow{font-size:.75rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem}
+.sec-title{font-family:var(--serif);font-weight:300;font-size:clamp(2.2rem,5vw,4rem);line-height:1.1;max-width:20ch}
+.sec-title em{font-style:italic;color:var(--gold)}
+
+/* statement */
+.statement{padding:clamp(6rem,14vh,11rem) 0}
+.statement p{
+  font-family:var(--serif);font-weight:300;
+  font-size:clamp(1.7rem,3.6vw,3rem);line-height:1.45;max-width:26ch;
+}
+.statement p em{font-style:italic;color:var(--gold)}
+.statement .sig{margin-top:2.5rem;font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ivory-dim)}
+
+/* suites */
+.suites{padding:clamp(4rem,10vh,8rem) 0}
+.suite-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2.5vw,2rem)}
+.suite-card{background:var(--ink-soft);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:border-color .4s,transform .4s}
+.suite-card:hover{border-color:var(--gold-soft);transform:translateY(-6px)}
+.suite-card .img{overflow:hidden;aspect-ratio:4/3}
+.suite-card .img img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.6,.2,1)}
+.suite-card:hover .img img{transform:scale(1.06)}
+.suite-card .body{padding:2rem;display:flex;flex-direction:column;gap:.9rem;flex:1}
+.suite-card h3{font-family:var(--serif);font-weight:400;font-size:1.7rem;letter-spacing:.02em}
+.suite-card .price{font-size:.85rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.suite-card p{font-size:.92rem;line-height:1.75;color:var(--ivory-dim);flex:1}
+.suite-card .meta{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:1.1rem;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ivory-dim)}
+.suite-card.dark{background:#12100d;display:flex;flex-direction:column;justify-content:center}
+.suite-card.dark .body{gap:1.4rem}
+.suite-card.dark .big{font-family:var(--serif);font-size:clamp(2rem,3vw,2.8rem);line-height:1.15;font-weight:300}
+.suite-card.dark .big em{font-style:italic;color:var(--gold)}
+
+/* experiences */
+.experiences{padding:clamp(6rem,14vh,11rem) 0;background:var(--ink-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.exp-row{
+  display:grid;grid-template-columns:80px 1fr auto;gap:clamp(1rem,3vw,2.5rem);align-items:center;
+  padding:2.2rem 0;border-bottom:1px solid var(--line);transition:padding .35s ease;
+}
+.exp-row:first-of-type{border-top:1px solid var(--line)}
+.exp-row:hover{padding-left:1rem}
+.exp-num{font-family:var(--serif);font-size:1.1rem;color:var(--gold);letter-spacing:.1em}
+.exp-row h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.5rem,3vw,2.4rem);letter-spacing:.02em}
+.exp-row p{font-size:.9rem;color:var(--ivory-dim);line-height:1.7;margin-top:.5rem;max-width:52ch}
+.exp-tag{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ivory-dim);white-space:nowrap}
+
+/* dining */
+.dining{position:relative;min-height:92svh;display:flex;align-items:center;overflow:hidden}
+.dining-bg{position:absolute;inset:-12% 0;background:url('images/dining.webp') center/cover no-repeat;will-change:transform}
+.dining-veil{position:absolute;inset:0;background:linear-gradient(105deg,rgba(14,13,11,.92) 0%,rgba(14,13,11,.55) 45%,rgba(14,13,11,.15) 100%)}
+.dining-inner{position:relative;z-index:2;max-width:640px}
+.dining-inner .eyebrow{margin-bottom:1.2rem}
+.dining-inner h2{font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,5.5vw,4.4rem);line-height:1.08;margin-bottom:1.6rem}
+.dining-inner h2 em{font-style:italic;color:var(--gold)}
+.dining-inner p{color:var(--ivory-dim);line-height:1.85;font-size:1rem;margin-bottom:.9rem;max-width:48ch}
+.dining-inner .btn{margin-top:1.8rem}
+
+/* booking band */
+.reserve{padding:clamp(6rem,14vh,11rem) 0;text-align:center}
+.reserve h2{font-family:var(--serif);font-weight:300;font-size:clamp(2.6rem,6vw,5rem);line-height:1.08;margin-bottom:1.4rem}
+.reserve h2 em{font-style:italic;color:var(--gold)}
+.reserve p{color:var(--ivory-dim);max-width:52ch;margin:0 auto 2.6rem;line-height:1.85}
+.reserve .row{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap}
+.reserve .note{margin-top:2rem;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ivory-dim)}
+.reserve .note a{color:var(--gold);border-bottom:1px solid var(--gold-soft)}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:3.5rem 0 2.5rem;background:#0b0a09}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:2.5rem;margin-bottom:3rem}
+.foot-brand{font-family:var(--serif);font-size:1.4rem;letter-spacing:.3em;margin-bottom:1rem}
+.foot-grid p{font-size:.88rem;color:var(--ivory-dim);line-height:1.8;max-width:36ch}
+.foot-grid h4{font-size:.75rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;font-weight:400}
+.foot-grid ul{list-style:none;display:flex;flex-direction:column;gap:.7rem}
+.foot-grid ul a{font-size:.88rem;color:var(--ivory-dim);transition:color .3s}
+.foot-grid ul a:hover{color:var(--ivory)}
+.foot-base{border-top:1px solid var(--line);padding-top:1.8rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.75rem;letter-spacing:.14em;color:var(--ivory-dim)}
+.foot-base .fiction{color:var(--gold);opacity:.8}
+
+/* reveal defaults */
+.rv{opacity:0;transform:translateY(36px)}
+
+/* graceful fallback when CDN libraries fail to load */
+.static-mode .rv{opacity:1!important;transform:none!important}
+.static-mode #heroKicker,.static-mode #heroSub,.static-mode #heroCta{opacity:1!important}
+
+@media(max-width:960px){
+  .suite-grid{grid-template-columns:1fr;max-width:560px;margin:0 auto}
+  .nav-links{display:none}
+  .burger{display:flex}
+  .foot-grid{grid-template-columns:1fr;gap:2rem}
+  .exp-row{grid-template-columns:1fr;gap:.6rem}
+  .exp-tag{display:none}
+  .scroll-hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .grain{animation:none}
+  .scroll-hint .line::after{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div id="loader" aria-hidden="true">
+  <div class="brand">AURELIA PALMS</div>
+  <div class="rule" id="loadrule"></div>
+</div>
+
+<nav id="nav">
+  <a href="#top" class="nav-brand">AURELIA PALMS</a>
+  <div class="nav-links">
+    <a href="#suites">Suites</a>
+    <a href="#experiences">Experiences</a>
+    <a href="#dining">Dining</a>
+    <a href="#reserve" class="btn" style="padding:.8rem 1.8rem">Reserve</a>
+  </div>
+  <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mmenu">
+  <a href="#suites">Suites</a>
+  <a href="#experiences">Experiences</a>
+  <a href="#dining">Dining</a>
+  <a href="#reserve">Reserve</a>
+</div>
+
+<header class="hero" id="top">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-veil"></div>
+  <div class="hero-inner">
+    <div class="hero-kicker" id="heroKicker">Private Island · El Nido, Palawan</div>
+    <h1 id="heroTitle">An island, <em>entirely</em> yours.</h1>
+    <p class="hero-sub" id="heroSub">Twelve villas on a private island off the coast of Palawan. One lagoon, one reef, and no one else — arrive by seaplane, and the Sulu Sea does the rest.</p>
+    <div class="hero-cta" id="heroCta">
+      <a href="#reserve" class="btn solid">Begin your stay</a>
+      <a href="#suites" class="btn">Explore the villas</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>Scroll</span><span class="line"></span></div>
+</header>
+
+<section class="statement">
+  <div class="wrap">
+    <p>Aurelia Palms was built around a single idea — that true luxury is <em>absence</em>: no crowds, no queues, no neighboring balconies. Just the sound of the lagoon, and twelve villas spaced far enough apart that you may never see another guest.</p>
+    <div class="sig rv">— The Aurelia Philosophy</div>
+  </div>
+</section>
+
+<section class="suites" id="suites">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="eyebrow">Stay</div>
+      <h2 class="sec-title">Villas shaped by <em>water and light</em></h2>
+    </div>
+    <div class="suite-grid">
+      <article class="suite-card rv">
+        <div class="img"><img src="images/villa.webp" alt="Beach villa with infinity pool at dusk" loading="lazy"></div>
+        <div class="body">
+          <h3>Beach Villa</h3>
+          <div class="price">From $1,450 / night</div>
+          <p>Steps from the sand, with a private infinity pool, open-air lounge, and a bedroom that frames the sunrise over the lagoon.</p>
+          <div class="meta"><span>2 guests</span><span>185 m²</span><span>Pool</span></div>
+        </div>
+      </article>
+      <article class="suite-card rv">
+        <div class="img"><img src="images/suite.webp" alt="Lagoon suite interior with ocean view" loading="lazy"></div>
+        <div class="body">
+          <h3>Lagoon Suite</h3>
+          <div class="price">From $980 / night</div>
+          <p>Floor-to-ceiling glass dissolves the wall between suite and sea. Wake to the lagoon; fall asleep to it.</p>
+          <div class="meta"><span>2 guests</span><span>120 m²</span><span>Terrace</span></div>
+        </div>
+      </article>
+      <article class="suite-card dark rv">
+        <div class="body">
+          <div class="eyebrow">The Residence</div>
+          <div class="big">One estate. <em>Four bedrooms.</em> An island within the island.</div>
+          <p style="color:var(--ivory-dim);line-height:1.8;font-size:.92rem">The Aurelia Residence occupies the island's western point — private beach, dedicated chef and staff, and sunsets no other villa can see.</p>
+          <div class="price" style="color:var(--gold);font-size:.85rem;letter-spacing:.18em;text-transform:uppercase">From $4,800 / night · Enquire</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="experiences" id="experiences">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="eyebrow">Days, unhurried</div>
+      <h2 class="sec-title">What the island <em>offers</em></h2>
+    </div>
+    <div class="exp-list">
+      <div class="exp-row rv">
+        <div class="exp-num">01</div>
+        <div><h3>Private lagoon sailing</h3><p>Drift the inner lagoon at first light on the resort's traditional paraw, with breakfast served aboard.</p></div>
+        <div class="exp-tag">Dawn · 3 hours</div>
+      </div>
+      <div class="exp-row rv">
+        <div class="exp-num">02</div>
+        <div><h3>House-reef diving</h3><p>The reef begins twenty meters from the jetty — turtles, reef sharks, and coral gardens with a private divemaster.</p></div>
+        <div class="exp-tag">Daily · All levels</div>
+      </div>
+      <div class="exp-row rv">
+        <div class="exp-num">03</div>
+        <div><h3>The Palm Spa</h3><p>Open-air treatment pavilions beneath the coconut grove. Hilot-inspired rituals with island botanicals.</p></div>
+        <div class="exp-tag">09:00 – 21:00</div>
+      </div>
+      <div class="exp-row rv">
+        <div class="exp-num">04</div>
+        <div><h3>Sandbar picnic</h3><p>At low tide a sandbar surfaces a kilometer offshore. We take you there with a chef, a parasol, and nothing else.</p></div>
+        <div class="exp-tag">Tidal · Half day</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dining" id="dining">
+  <div class="dining-bg" id="diningBg"></div>
+  <div class="dining-veil"></div>
+  <div class="wrap">
+    <div class="dining-inner">
+      <div class="eyebrow rv">Dining</div>
+      <h2 class="rv">Dinner, <em>on the sand</em></h2>
+      <p class="rv">The day's catch, vegetables from the island garden, and a table set where the waves decide the seating plan. Our kitchen follows the tide and the seasons — the menu is written each morning.</p>
+      <p class="rv">Private beach dinners, the overwater restaurant, and in-villa dining by your own chef.</p>
+      <a href="#reserve" class="btn rv">Reserve a table</a>
+    </div>
+  </div>
+</section>
+
+<section class="reserve" id="reserve">
+  <div class="wrap">
+    <div class="eyebrow rv">Reservations</div>
+    <h2 class="rv">Your island is <em>waiting.</em></h2>
+    <p class="rv">Twelve villas. One island. Tell us when, and our reservations team will arrange the seaplane, the villa, and everything in between.</p>
+    <div class="row rv">
+      <a href="mailto:stay@aureliapalms.example" class="btn solid">Check availability</a>
+      <a href="#top" class="btn">Back to the top</a>
+    </div>
+    <div class="note rv">Or write to us — <a href="mailto:stay@aureliapalms.example">stay@aureliapalms.example</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">AURELIA PALMS</div>
+        <p>A private-island resort off the coast of El Nido, Palawan. Twelve villas, one lagoon, and the Sulu Sea.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#suites">Suites</a></li>
+          <li><a href="#experiences">Experiences</a></li>
+          <li><a href="#dining">Dining</a></li>
+          <li><a href="#reserve">Reservations</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Visit</h4>
+        <ul>
+          <li><a href="#reserve">El Nido, Palawan</a></li>
+          <li><a href="mailto:stay@aureliapalms.example">stay@aureliapalms.example</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Aurelia Palms</span>
+      <span class="fiction">Fictional concept site — crafted as a design study</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js"></script>
+<script>
+(function(){
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasGsap = (typeof gsap !== 'undefined') && (typeof ScrollTrigger !== 'undefined');
+
+  /* ---------- loader: vanilla, always dismisses ---------- */
+  var loader = document.getElementById('loader');
+  var rule = document.getElementById('loadrule');
+  var loaderGone = false;
+  function dismissLoader(){
+    if (loaderGone) return; loaderGone = true;
+    loader.style.transition = 'opacity .9s ease';
+    loader.style.opacity = '0';
+    setTimeout(function(){ loader.style.display = 'none'; }, 950);
+  }
+  requestAnimationFrame(function(){ rule.style.width = '180px'; });
+
+  /* ---------- nav state ---------- */
+  var nav = document.getElementById('nav');
+  function onScroll(){ nav.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- mobile menu ---------- */
+  var burger = document.getElementById('burger');
+  var mmenu = document.getElementById('mmenu');
+  var open = false;
+  function closeMenu(){
+    open = false;
+    mmenu.classList.remove('open');
+    burger.children[0].style.transform = '';
+    burger.children[1].style.opacity = '';
+    burger.children[2].style.transform = '';
+  }
+  burger.addEventListener('click', function(){
+    open = !open;
+    mmenu.classList.toggle('open', open);
+    burger.children[0].style.transform = open ? 'translateY(8px) rotate(45deg)' : '';
+    burger.children[1].style.opacity = open ? '0' : '';
+    burger.children[2].style.transform = open ? 'translateY(-8px) rotate(-45deg)' : '';
+  });
+
+  /* ---------- graceful fallback: no animation libraries ---------- */
+  if (!hasGsap || reduceMotion) {
+    document.body.classList.add('static-mode');
+    if (document.readyState === 'complete') dismissLoader();
+    else window.addEventListener('load', dismissLoader);
+    setTimeout(dismissLoader, 3500); /* hard fallback */
+    // anchor links, native smooth enough
+    document.querySelectorAll('a[href^="#"]').forEach(function(a){
+      a.addEventListener('click', function(e){
+        var id = a.getAttribute('href');
+        if (id.length < 2) return;
+        var el = document.querySelector(id);
+        if (!el) return;
+        e.preventDefault(); closeMenu();
+        el.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    return;
+  }
+
+  /* ---------- full experience ---------- */
+  gsap.registerPlugin(ScrollTrigger);
+
+  var lenis = null;
+  if (typeof Lenis !== 'undefined') {
+    lenis = new Lenis({ duration: 1.25, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
+    gsap.ticker.lagSmoothing(0);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var id = a.getAttribute('href');
+      if (id.length < 2) return;
+      var el = document.querySelector(id);
+      if (!el) return;
+      e.preventDefault(); closeMenu();
+      if (lenis) lenis.scrollTo(el, { offset: -70 });
+      else el.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  function heroIntro(){
+    var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    if (typeof SplitType !== 'undefined') {
+      var split = new SplitType('#heroTitle', { types: 'lines', lineClass: 'h-line' });
+      document.querySelectorAll('#heroTitle .h-line').forEach(function(l){
+        l.style.overflow = 'hidden'; l.style.display = 'block';
+      });
+      gsap.set('#heroTitle .h-line', { yPercent: 110, opacity: 0 });
+      tl.to('#heroKicker', { opacity: 1, duration: 1 }, 0)
+        .to('#heroTitle .h-line', { yPercent: 0, opacity: 1, duration: 1.3, stagger: 0.14 }, 0.15)
+        .to('#heroSub', { opacity: 1, duration: 1.1 }, 0.7)
+        .to('#heroCta', { opacity: 1, duration: 1.1 }, 0.9);
+    } else {
+      tl.to(['#heroKicker','#heroSub','#heroCta'], { opacity: 1, duration: 1, stagger: 0.15 }, 0);
+    }
+    return tl;
+  }
+
+  var started = false;
+  function start(){
+    if (started) return; started = true;
+    dismissLoader();
+    heroIntro();
+  }
+  if (document.readyState === 'complete') setTimeout(start, 900);
+  else window.addEventListener('load', function(){ setTimeout(start, 900); });
+  setTimeout(start, 5000); /* hard fallback */
+
+  /* parallax */
+  gsap.to('#heroBg', { yPercent: 14, ease: 'none',
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('#diningBg', { yPercent: -10, ease: 'none',
+    scrollTrigger: { trigger: '.dining', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+  /* scroll reveals */
+  document.querySelectorAll('.rv').forEach(function(el){
+    gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+  });
+
+  /* statement emphasis scrub */
+  gsap.fromTo('.statement p', { opacity: 0.25 }, { opacity: 1, ease: 'none',
+    scrollTrigger: { trigger: '.statement', start: 'top 75%', end: 'center 45%', scrub: true } });
+})();
+</script>
+</body>
+</html>
